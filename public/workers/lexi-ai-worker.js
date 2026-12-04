@@ -7,10 +7,27 @@ const languageNames = { en:'English', hi:'Hindi', es:'Spanish', fr:'French', de:
 async function getModel(progress) {
   if (!modelPromise) {
     modelPromise = (async () => {
-      const progress_callback = (event) => { if (event?.status) progress(event.status); };
+      const progress_callback = (event) => {
+        if (!event) return;
+        if (event.status === 'progress') {
+          const percent = Number.isFinite(event.progress) ? Math.round(event.progress) : null;
+          const file = typeof event.file === 'string' ? event.file.split('/').pop() : 'model files';
+          progress(percent === null ? 'Downloading ' + file + '…' : 'Downloading ' + file + ' · ' + percent + '%');
+        } else if (event.status === 'done') {
+          progress('Downloaded ' + (event.file || 'model file') + '. Preparing it…');
+        } else if (typeof event.status === 'string') {
+          progress(event.status.replaceAll('_', ' ') + '…');
+        }
+      };
       if (typeof navigator !== 'undefined' && navigator.gpu) {
-        try { progress('Loading local model with GPU…'); return await pipeline('text-generation', MODEL_ID, { dtype:'q4', device:'webgpu', progress_callback }); }
-        catch { progress('GPU unavailable; switching to CPU…'); }
+        try {
+          progress('Starting the smaller WebGPU model download…');
+          return await pipeline('text-generation', MODEL_ID, { dtype:'q4f16', device:'webgpu', progress_callback });
+        } catch (error) {
+          progress('WebGPU could not start (' + (error?.message || 'unsupported device') + '). Trying CPU mode; this downloads a larger model file…');
+        }
+      } else {
+        progress('WebGPU is unavailable. CPU mode needs a larger model download and may run slowly…');
       }
       return pipeline('text-generation', MODEL_ID, { dtype:'q4', progress_callback });
     })().catch((error) => { modelPromise = undefined; throw error; });

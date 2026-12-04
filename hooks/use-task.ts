@@ -14,6 +14,7 @@ export function useTask<TBody, TData>(endpoint: string) {
   const [status, setStatus] = useState<TaskStatus>('idle')
   const [data, setData] = useState<TData | null>(null)
   const [error, setError] = useState<TaskError | null>(null)
+  const [progress, setProgress] = useState<string | null>(null)
   const worker = useRef<Worker | null>(null)
   const sequence = useRef(0)
   const active = useRef(0)
@@ -36,6 +37,7 @@ export function useTask<TBody, TData>(endpoint: string) {
     active.current = id
     setStatus('loading')
     setError(null)
+    setProgress('Preparing local AI…')
 
     try {
       if (!worker.current) worker.current = new Worker('/workers/lexi-ai-worker.js', { type: 'module' })
@@ -48,16 +50,18 @@ export function useTask<TBody, TData>(endpoint: string) {
         const onMessage = (event: MessageEvent<WorkerMessage>) => {
           const message = event.data
           if (message.id !== id || active.current !== id) return
-          if (message.type === 'progress') return
+          if (message.type === 'progress') { setProgress(message.status); return }
           cleanup()
           active.current = 0
           if (message.type === 'result') {
             const result = message.data as TData
             setData(result)
+            setProgress(null)
             setStatus('success')
             resolve(result)
           } else {
             setError(message.error)
+            setProgress(null)
             setStatus('error')
             resolve(null)
           }
@@ -67,6 +71,7 @@ export function useTask<TBody, TData>(endpoint: string) {
           if (active.current !== id) return resolve(null)
           active.current = 0
           setError({ code: 'LOCAL_MODEL_ERROR', message: 'The local AI model could not start. Try a recent Chrome or Edge browser and reload the page.' })
+          setProgress(null)
           setStatus('error')
           resolve(null)
         }
@@ -76,6 +81,7 @@ export function useTask<TBody, TData>(endpoint: string) {
       })
     } catch {
       setError({ code: 'LOCAL_MODEL_ERROR', message: 'Your browser could not start the local AI model. Reload the page and try again.' })
+      setProgress(null)
       setStatus('error')
       return null
     }
@@ -87,9 +93,10 @@ export function useTask<TBody, TData>(endpoint: string) {
     setStatus('idle')
     setData(null)
     setError(null)
+    setProgress(null)
   }, [])
 
-  return { run, reset, status, data, error, isLoading: status === 'loading', setData }
+  return { run, reset, status, data, error, progress, isLoading: status === 'loading', setData }
 }
 
 export type GenerationResult = {

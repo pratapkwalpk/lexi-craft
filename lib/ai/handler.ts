@@ -12,6 +12,8 @@ export type ErrorCode =
   | 'AI_NOT_CONFIGURED'
   | 'AI_UPSTREAM_ERROR'
   | 'AI_EMPTY_RESPONSE'
+  | 'AI_BILLING_REQUIRED'
+  | 'AI_TIMEOUT'
   | 'INTERNAL_ERROR'
 
 function fail(status: number, code: ErrorCode, message: string, extra?: Record<string, unknown>, headers?: HeadersInit) {
@@ -29,6 +31,16 @@ function describeError(error: unknown) {
   const status = err?.statusCode
   const message = err?.message ?? ''
 
+  if (/free AI Gateway credit|add a credit card|payment method/i.test(message)) {
+    return fail(
+      402,
+      'AI_BILLING_REQUIRED',
+      'The AI Gateway for this Vercel team needs a payment method before it can serve requests. Add a credit card in the Vercel dashboard under AI Gateway, then try again.',
+    )
+  }
+  if (name === 'TimeoutError' || name === 'AbortError' || /timed out|due to timeout/i.test(message)) {
+    return fail(504, 'AI_TIMEOUT', 'The AI model took too long to respond. Try a shorter input or try again.')
+  }
   if (
     name === 'GatewayAuthenticationError' ||
     status === 401 ||

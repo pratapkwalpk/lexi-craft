@@ -18,6 +18,10 @@ export type TaskOutput = {
   usage?: { inputTokens?: number; outputTokens?: number }
 }
 
+/** Kept below the route's maxDuration (60s) so we fail with a clear error instead of a platform timeout. */
+export const TASK_TIMEOUT_MS = 50_000
+export const MAX_RETRIES = 2
+
 export class EmptyOutputError extends Error {
   constructor() {
     super('The model returned an empty response.')
@@ -69,6 +73,8 @@ export async function routeTask<T extends TaskId>(task: T, input: TaskInputs[T])
     prompt: request.prompt,
     maxOutputTokens: request.maxOutputTokens,
     temperature: request.temperature,
+    maxRetries: MAX_RETRIES,
+    abortSignal: AbortSignal.timeout(TASK_TIMEOUT_MS),
   })
 
   const output = processOutput(task, result.text, input)

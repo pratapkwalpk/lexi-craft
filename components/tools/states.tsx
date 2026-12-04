@@ -44,8 +44,14 @@ export function LoadingState({ label }: { label: string }) {
   )
 }
 
+const SETUP_ERROR_TITLES: Partial<Record<string, string>> = {
+  AI_NOT_CONFIGURED: 'AI service not configured',
+  AI_BILLING_REQUIRED: 'AI billing setup needed',
+}
+
 export function ErrorNotice({ error, className }: { error: TaskError; className?: string }) {
-  const notConfigured = error.code === 'AI_NOT_CONFIGURED'
+  const setupTitle = SETUP_ERROR_TITLES[error.code]
+  const notConfigured = setupTitle !== undefined
   const Icon = notConfigured ? KeyRound : AlertTriangle
   return (
     <div
@@ -60,7 +66,7 @@ export function ErrorNotice({ error, className }: { error: TaskError; className?
     >
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div className="space-y-1">
-        <p className="font-medium">{notConfigured ? 'AI service not configured' : 'Something went wrong'}</p>
+        <p className="font-medium">{setupTitle ?? 'Something went wrong'}</p>
         <p className="text-pretty opacity-90">{error.message}</p>
       </div>
     </div>

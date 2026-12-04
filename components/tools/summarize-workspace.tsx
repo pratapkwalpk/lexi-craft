@@ -90,7 +90,7 @@ export function SummarizeWorkspace() {
       <ToolHeader
         icon={AlignLeft}
         title="Summarization"
-        description="Condense long paragraphs and documents into a clear summary. Choose how short it should be and whether you want prose or bullet points."
+        description="Summarize text locally on your device. The first use downloads the model; choose a length and paragraph or bullet style."
       />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -165,7 +165,7 @@ export function SummarizeWorkspace() {
 
           <div className="flex flex-1 flex-col" aria-live="polite">
             {task.isLoading ? (
-              <LoadingState label="Reading and condensing your text…" />
+              <LoadingState label={task.progress || "Reading and condensing your text locally…"} />
             ) : task.error ? (
               <div className="p-5">
                 <ErrorNotice error={task.error} />

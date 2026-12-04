@@ -1,8 +1,12 @@
-import { handleTask } from '@/lib/ai/handler'
-import { translateSchema } from '@/lib/ai/schemas'
+import { NextResponse } from 'next/server'
 
-export const maxDuration = 60
-
-export async function POST(request: Request) {
-  return handleTask(request, 'translate', translateSchema)
+// AI now runs in the browser. Keep this endpoint disabled to prevent paid API calls.
+export async function POST() {
+  return NextResponse.json({
+    ok: false,
+    error: {
+      code: 'LOCAL_AI_ONLY',
+      message: 'AI tasks now run locally in your browser. Use the Lexi Craft interface.',
+    },
+  }, { status: 410 })
 }

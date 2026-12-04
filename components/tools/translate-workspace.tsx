@@ -97,7 +97,7 @@ export function TranslateWorkspace() {
       <ToolHeader
         icon={Languages}
         title="Translation"
-        description="Translate text between 20 languages with a multilingual language model that preserves meaning, tone, and formatting."
+        description="Translate text on your device. The model is downloaded on first use; translation quality can vary by language."
       />
 
       <div className="rounded-2xl border bg-card p-4 shadow-soft sm:p-6">
@@ -153,7 +153,7 @@ export function TranslateWorkspace() {
             </div>
             {task.isLoading ? (
               <div className="min-h-64 rounded-lg border bg-background">
-                <LoadingState label="Translating…" />
+                <LoadingState label={task.progress || "Translating locally…"} />
               </div>
             ) : (
               <Textarea

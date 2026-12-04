@@ -89,7 +89,7 @@ export function GenerateWorkspace() {
       <ToolHeader
         icon={Sparkles}
         title="Text Generation"
-        description="Describe what you need, choose a format and tone, and TextGen AI writes a structured draft you can copy, edit, or download."
+        description="Describe what you need, choose a format and tone, and Lexi Craft writes a structured draft locally on your device. The first use downloads the model."
       />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -157,7 +157,7 @@ export function GenerateWorkspace() {
 
           <div className="flex flex-1 flex-col" aria-live="polite">
             {task.isLoading ? (
-              <LoadingState label="Writing your content…" />
+              <LoadingState label={task.progress || "Writing your content locally…"} />
             ) : task.error ? (
               <div className="p-5">
                 <ErrorNotice error={task.error} />
